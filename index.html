@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Dig Through Earth: what's on the other side of you?</title>
+<meta name="description" content="Pick your city, drill straight through the planet and see exactly where you come out. Most people need a boat.">
+<meta name="theme-color" content="#04050a">
+<link rel="canonical" href="https://play.divyanshupatel.com/dig">
+<link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="%BASE_URL%icon-180.png">
+<link rel="preload" href="%BASE_URL%tex/day-tiny.webp" as="fetch" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dig Through Earth">
+<meta property="og:title" content="What's on the other side of you?">
+<meta property="og:description" content="Drill straight through the planet and see where you come out. Most people need a boat.">
+<meta property="og:url" content="https://play.divyanshupatel.com/dig">
+<meta property="og:image" content="https://play.divyanshupatel.com/dig/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="The Earth cut open to its white-hot core, with a tunnel drilled from one side to the other">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What's on the other side of you?">
+<meta name="twitter:description" content="Drill straight through the planet and see where you come out. Most people need a boat.">
+<meta name="twitter:image" content="https://play.divyanshupatel.com/dig/og.jpg">
+<meta name="twitter:creator" content="@divyanshu_me">
+</head>
+<body data-view="home">
+<canvas id="space" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+
+<header>
+  <a class="mark" href="%BASE_URL%" aria-label="Dig Through Earth, start again"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 0v24"/><circle class="core" cx="12" cy="12" r="3.4"/></svg><span>Dig Through Earth</span></a>
+  <button id="sound" class="round" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+</header>
+
+<main>
+  <section id="home" aria-labelledby="title">
+    <h1 id="title">What’s on the other side of you?</h1>
+    <p class="lead">Drill straight through the planet and find out. Most people need a boat.</p>
+    <div class="ask">
+      <button id="locate" class="main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="6"/></svg><span>Use my location</span></button>
+      <p class="private">Your location never leaves this device.</p>
+      <form id="find" role="search" autocomplete="off">
+        <label class="sr" for="city">Search for a city</label>
+        <input id="city" type="text" inputmode="search" enterkeyhint="go" placeholder="Or type any city" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocapitalize="words" spellcheck="false">
+        <ul id="matches" role="listbox" aria-label="Cities" hidden></ul>
+      </form>
+      <p id="note" role="status"></p>
+    </div>
+  </section>
+
+  <section id="trip" aria-label="Digging" tabindex="-1" hidden>
+    <p class="layer" id="layer">Crust</p>
+    <p class="depth"><span id="depth">0</span> km</p>
+    <button id="skip" type="button">Skip</button>
+  </section>
+
+  <section id="result" aria-labelledby="place" hidden>
+    <p class="from" id="from"></p>
+    <h2 id="place" tabindex="-1"></h2>
+    <p class="roast" id="roast"></p>
+    <dl><div><dt>Dug</dt><dd><span id="dug">0</span> km</dd></div><div><dt id="near-label">Nearest land</dt><dd><span id="near">0</span></dd></div><div><dt>Nearest city</dt><dd id="near-city"></dd></div></dl>
+    <div class="actions">
+      <button id="share" class="main" type="button">Share</button>
+      <a id="post" class="main" target="_blank" rel="noopener">Post on X</a>
+      <button id="again" class="ghost" type="button">Try another city</button>
+    </div>
+    <div class="minor"><button id="save" type="button">Download image</button><button id="copy" type="button">Copy link</button></div>
+  </section>
+</main>
+
+<div id="labels" aria-hidden="true"></div>
+<p id="live" class="sr" role="status" aria-live="polite"></p>
+<footer><span>Cities: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · Images: NASA</span> <a href="https://x.com/divyanshu_me" target="_blank" rel="noopener">By Divyanshu</a></footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

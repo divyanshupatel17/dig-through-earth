@@ -1,0 +1,32 @@
+{
+  "name": "dig-through-earth",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pick a place, drill straight through the planet, and see where you come out.",
+  "license": "MIT",
+  "author": "Divyanshu Patel (https://divyanshupatel.com)",
+  "homepage": "https://play.divyanshupatel.com/dig",
+  "repository": "github:divyanshupatel17/dig-through-earth",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "data": "node scripts/build-geo.mjs",
+    "textures": "python scripts/build-textures.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "postprocessing": "^6.39.7",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
