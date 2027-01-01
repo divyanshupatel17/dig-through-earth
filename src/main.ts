@@ -1,5 +1,6 @@
 import './style.css';
 import { Cities, coords, dig as findOther, type City, type CityFile, type Named, type Point, type Poly, type Result, type World } from './geo';
+import { get } from './net';
 import { Sound } from './sound';
 import type { Stage } from './stage';
 import { CALM, FULL, LAYERS, layerAt } from './timeline';
@@ -12,7 +13,7 @@ const input = $<HTMLInputElement>('city'), list = $('matches'), note = $('note')
 let stage: Stage | undefined, result: Result | undefined, card: Promise<File> | undefined, view: 'home' | 'dig' | 'result' = 'home', turn = 0;
 
 // ---------- data, loaded once and only when useful ----------
-const json = async <T,>(f: string): Promise<T> => { const r = await fetch(`${BASE}data/${f}.json`); if (!r.ok) throw new Error(f); return r.json(); };
+const json = async <T,>(f: string): Promise<T> => { return JSON.parse(await (await get(`${BASE}data/${f}.json`)).text()); };
 const once = <T,>(make: () => Promise<T>) => { let p: Promise<T> | undefined; return () => (p ??= make().catch((e) => { p = undefined; throw e; })); };
 const getCities = once(async () => new Cities(await json<CityFile>('cities')));
 const getCountries = once(() => json<Named[]>('countries'));
@@ -84,10 +85,10 @@ const hideLabels = () => labels.forEach((l) => (l.style.opacity = '0'));
 let busy = false;
 async function go(from: Point, hint?: string) {
   if (busy || view === 'dig') return;
-  busy = true; note.textContent = ''; input.blur();
+  busy = true; note.textContent = ''; input.blur(); const slow = setTimeout(() => ($('wait').hidden = false), 500);
   try {
     const [r] = await Promise.all([getWorld().then((w) => findOther(from, w, hint)), ready]);
-    result = r; card = undefined; turn = 0; body.classList.remove('typing'); input.value = ''; draw([]);
+    clearTimeout(slow); $('wait').hidden = true; result = r; card = undefined; turn = 0; body.classList.remove('typing'); input.value = ''; draw([]);
     history.replaceState(null, '', `#${link(r).split('#')[1]}`);
     if (!stage) { finish(); return; }
     show('dig'); $('trip').focus({ preventScroll: true });
@@ -109,7 +110,7 @@ async function go(from: Point, hint?: string) {
       end: finish,
     });
   } catch { note.textContent = 'The map data did not load. Check your connection and try again.'; }
-  finally { busy = false; }
+  finally { busy = false; clearTimeout(slow); $('wait').hidden = true; }
 }
 function skip() { if (view !== 'dig' || !stage) return; stage.skip(); hideLabels(); sound.play(calm ? CALM : FULL, result!.water, (calm ? CALM : FULL).exit - 0.02); }
 $('skip').onclick = (e) => { e.stopPropagation(); skip(); };
@@ -169,5 +170,5 @@ addEventListener('resize', size); document.fonts.ready.then(layout);
 addEventListener('hashchange', () => { const s = shared(); if (s && view !== 'dig') void go(s.p, s.name); });
 show('home');
 const first = shared();
-if (first) { $('home').hidden = true; void ready.then(() => go(first.p, first.name)).then(() => { if (view === 'home') show('home'); }); }
+if (first) { $('home').hidden = true; void getWorld().catch(() => {}); void go(first.p, first.name).then(() => { if (view === 'home') show('home'); }); }
 else void ready.then(() => setTimeout(() => void getWorld().catch(() => {}), 1200));

@@ -1,10 +1,11 @@
 import {
   AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DataTexture, DirectionalLight, DoubleSide, DynamicDrawUsage, Group,
-  HalfFloatType, HemisphereLight, ImageBitmapLoader, LatheGeometry, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, Mesh, MeshStandardMaterial, NormalBlending, PerspectiveCamera,
+  HalfFloatType, HemisphereLight, LatheGeometry, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, Mesh, MeshStandardMaterial, NormalBlending, PerspectiveCamera,
   PlaneGeometry, PointLight, Points, Quaternion, RepeatWrapping, RGBAFormat, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, Texture, TorusGeometry, Uniform, Vector2, Vector3, WebGLRenderer, CircleGeometry,
 } from 'three';
 import { BlendFunction, BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
 import { toVec, type Point } from './geo';
+import { get } from './net';
 import * as S from './shaders';
 import { CALM, FULL, clamp, drillY, ease, span, type Beats } from './timeline';
 
@@ -183,10 +184,9 @@ export class Stage {
 
   /** Small file first, then sharper ones while nobody is digging. */
   async textures(base: string, onFirst: () => void) {
-    const loader = new ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' });
     const aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     const put = async (slot: 'uDay' | 'uSurface' | 'uSky', name: string) => {
-      const img = await loader.loadAsync(`${base}tex/${name}.webp`), t = new Texture(img as never);
+      const img = await createImageBitmap(await get(`${base}tex/${name}.webp`), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new Texture(img as never);
       t.colorSpace = slot === 'uDay' ? SRGBColorSpace : LinearSRGBColorSpace; t.flipY = false; t.wrapS = RepeatWrapping; t.anisotropy = aniso; t.minFilter = LinearMipmapLinearFilter; t.needsUpdate = true;
       while (this.mode === 'dig') await new Promise((r) => setTimeout(r, 300)); // an upload mid-dig would drop frames
       this.renderer.initTexture(t); const old = this.u[slot].value; this.u[slot].value = t; old.dispose(); img.close();
