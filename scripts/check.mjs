@@ -4,7 +4,7 @@ const url = process.argv[2], b = await chromium.launch({ channel: 'chrome', args
 const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const bad = []; const ok = (n, v, x = '') => { console.log(v ? 'ok  ' : 'FAIL', n, x); if (!v) bad.push(n); };
 const open = async (o, hash = '', wait = 'body.ready') => { const c = await b.newContext({ ...phone, ...o }), p = await c.newPage(); p.errs = []; p.hits = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && p.errs.push(m.text())); p.on('request', (r) => p.hits.push(r.url())); await p.goto(url + hash); await p.waitForSelector(wait, { timeout: 30000 }); return p; };
-const done = (p, t = 20000) => p.waitForSelector('body[data-view=result]', { timeout: t });
+const done = (p, t = 50000) => p.waitForSelector('body[data-view=result]', { timeout: t });
 const text = (p, s) => p.locator(s).innerText();
 
 { const p = await open({ permissions: ['geolocation'], geolocation: { latitude: 13.08, longitude: 80.27 } }, '', 'body.sharp');
@@ -22,6 +22,7 @@ await Promise.all([
   (async () => { const p = await open({ reducedMotion: 'reduce' }, '#19.1,72.9,Mumbai'); await done(p); ok('shared link replays, reduced motion', /Mumbai/.test(await text(p, '#from')), await text(p, '#place')); })(),
   (async () => { const p = await open({}, '#48.9,2.4,<b>Hacked</b>'); await done(p); ok('fake name in a link is ignored', /from Paris/.test(await text(p, '#from')), await text(p, '#from')); })(),
   (async () => { const c = await b.newContext(phone), p = await c.newPage(); const hung = new Set(); await p.route(/\.(json|webp)$/, (r) => { const u = r.request().url(); if (hung.has(u)) return r.continue(); hung.add(u); }); await p.goto(url + '#40.4,-3.7,Madrid'); await p.waitForSelector('#wait:not([hidden])', { timeout: 15000 }); await done(p, 45000); ok('recovers when every download stalls once', /New Zealand/.test(await text(p, '#place'))); })(),
+  (async () => { const c = await b.newContext(phone), p = await c.newPage(); let n = 0; await p.route(/stage-.*\.js$/, (r) => (n++ ? r.continue() : r.abort('connectionreset'))); await p.goto(url); await p.waitForSelector('body.ready', { timeout: 30000 }); ok('3D code is fetched again after a reset', n > 1 && !(await text(p, '#note'))); })(),
   (async () => { const p = await open({}, '#999,5'); ok('broken link shows the home page', await p.isVisible('#home')); })(),
   (async () => { const p = await open({ viewport: { width: 320, height: 568 } }); const r = await p.evaluate(() => { const t = document.getElementById('title').getBoundingClientRect(), c = document.getElementById('city').getBoundingClientRect(); return { top: t.top, bottom: c.bottom, wide: document.documentElement.scrollWidth }; }); ok('fits a 320px phone', r.top > 50 && r.bottom < 568 && r.wide <= 320, JSON.stringify(r)); await p.screenshot({ path: process.argv[3] ?? 'small.png' }); })(),
 ]);

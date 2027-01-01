@@ -1,6 +1,6 @@
 import './style.css';
 import { Cities, coords, dig as findOther, type City, type CityFile, type Named, type Point, type Poly, type Result, type World } from './geo';
-import { get } from './net';
+import { again, get } from './net';
 import { Sound } from './sound';
 import type { Stage } from './stage';
 import { CALM, FULL, LAYERS, layerAt } from './timeline';
@@ -135,7 +135,7 @@ function finish() {
 }
 
 // ---------- sharing ----------
-const getCard = () => (card ??= (async () => { const r = result!; if (!stage) throw new Error('no 3D'); const { makeCard } = await import('./card'); return new File([await makeCard(stage, r, SITE.replace('https://', ''))], 'dig-through-earth.png', { type: 'image/png' }); })().catch((e) => { card = undefined; throw e; }));
+const getCard = () => (card ??= (async () => { const r = result!; if (!stage) throw new Error('no 3D'); const { makeCard } = await again(() => import('./card')); return new File([await makeCard(stage, r, SITE.replace('https://', ''))], 'dig-through-earth.png', { type: 'image/png' }); })().catch((e) => { card = undefined; throw e; }));
 const flash = (id: string, text: string) => { const b = $(id), old = (b.dataset.text ??= b.textContent!); b.textContent = text; $('live').textContent = text; setTimeout(() => (b.textContent = old), 1800); };
 $('save').onclick = async () => { try { const f = await getCard(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); flash('save', 'Saved'); } catch { flash('save', 'Could not make it'); } };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(link(result!)); flash('copy', 'Link copied'); } catch { prompt('Copy this link', link(result!)); } };
@@ -158,7 +158,7 @@ paint();
 // ---------- start ----------
 const shared = () => { const m = /^#(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(.{1,80}))?$/.exec(location.hash); if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180) return null; let name: string | undefined; try { name = m[3] && decodeURIComponent(m[3]); } catch { /* broken link text */ } return { p: { lat: +m[1], lon: +m[2] }, name }; };
 const ready = (async () => {
-  const { Stage } = await import('./stage');
+  const { Stage } = await again(() => import('./stage'));
   const canvas = $<HTMLCanvasElement>('space'); stage = new Stage(canvas, phone); size();
   let x = 0, y = 0, held = false;
   canvas.onpointerdown = (e) => { held = true; x = e.clientX; y = e.clientY; }; addEventListener('pointerup', () => (held = false)); addEventListener('pointercancel', () => (held = false));
