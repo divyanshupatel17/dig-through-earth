@@ -84,7 +84,9 @@ export class Cities {
   readonly size: number;
   private v: Float32Array;
   private tree: Int32Array;
-  constructor(readonly d: CityFile) {
+  readonly d: CityFile;
+  constructor(d: CityFile) {
+    this.d = d;
     this.size = d.n.length;
     this.v = new Float32Array(this.size * 3);
     for (let i = 0; i < this.size; i++) this.v.set(toVec({ lat: d.y[i] / 1000, lon: d.x[i] / 1000 }), i * 3);
@@ -184,7 +186,8 @@ export type Result = {
   /** "the South Pacific Ocean", "New Zealand", "Xinghua, China" */
   place: string; km: number; landKm: number; city: City; cityKm: number;
 };
-export type World = { cities: Cities; land: Poly[]; marine: Named[]; countries: () => Promise<Named[]> };
+/** `islets` are islands too small for the land map. They only count for the distance to land. */
+export type World = { cities: Cities; land: Poly[]; islets: Poly[]; marine: Named[]; countries: () => Promise<Named[]> };
 
 const withThe = (n: string) => (/^(the|golfo|bahía|baía)\b/i.test(n) ? n : /(ocean|sea|strait|channel|passage|gulf|bight|basin|trench)s?$|\bof\b|^(gulf|strait|bay) /i.test(n) ? `the ${n}` : n);
 const COUNTRY_THE = /^(united|netherlands|philippines|bahamas|maldives|solomon|marshall|cook|falkland|faroe|cayman|comoros|gambia|seychelles|british|us |u\.s\.|french southern|dominican republic|czech republic|republic of|democratic republic|central african|.* islands$)/i;
@@ -195,7 +198,7 @@ export async function dig(from: Point, w: World, hint?: string): Promise<Result>
   const { city, km: cityKm } = w.cities.nearest(to);
   const base = { from, to, fromName: w.cities.label(from, hint), water: !onLand, km: tunnelKm(from.lat), city, cityKm };
   if (!onLand) {
-    const landKm = edgeKm(to, w.land);
+    const landKm = Math.min(edgeKm(to, w.land), edgeKm(to, w.islets));
     return { ...base, kind: landKm < 60 ? 'coast' : 'ocean', place: withThe(nameAt(to, w.marine)), landKm };
   }
   const country = nameAt(to, await w.countries());

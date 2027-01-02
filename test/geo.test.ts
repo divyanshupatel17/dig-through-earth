@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Cities, antipode, dig, distanceKm, inPolys, tunnelKm, wrapLon, type World } from '../src/geo';
 
 const load = (f: string) => JSON.parse(readFileSync(new URL(`../public/data/${f}.json`, import.meta.url), 'utf8'));
-const world: World = { cities: new Cities(load('cities')), land: load('land'), marine: load('marine'), countries: async () => load('countries') };
+const world: World = { cities: new Cities(load('cities')), land: load('land'), islets: load('islets'), marine: load('marine'), countries: async () => load('countries') };
 const city = (q: string) => world.cities.search(q)[0];
 
 describe('antipode', () => {
@@ -50,6 +50,14 @@ describe('digs', () => {
     expect(r.water).toBe(false); expect(r.place).toBe('New Zealand'); expect(r.city.country).toBe('New Zealand');
     expect(distanceKm(r.to, { lat: -40.4, lon: 176.33 })).toBeLessThan(15); // Weber
     expect(distanceKm(r.to, { lat: -36.85, lon: 174.76 })).toBeLessThan(450); // Auckland, same island
+  });
+  it.each([
+    ['London', 51.508, -0.126, -49.68, 178.77], // the Antipodes Islands, named for exactly this
+    ['Delhi', 28.652, 77.231, -26.47, -105.36], // Salas y Gómez
+    ['Mumbai', 19.073, 72.883, -26.47, -105.36],
+  ])('%s measures to islands the land map leaves out', async (_, lat, lon, y, x) => {
+    const r = await dig({ lat, lon }, world);
+    expect(Math.abs(r.landKm - distanceKm(r.to, { lat: y, lon: x }))).toBeLessThan(15);
   });
   it('the North Pole comes out in Antarctica', async () => { const r = await dig({ lat: 90, lon: 0 }, world); expect(r.kind).toBe('antarctica'); expect(r.place).toBe('Antarctica'); });
   it('keeps the shared name only when it is a real city nearby', () => { expect(world.cities.label({ lat: 13.1, lon: 80.3 }, 'Chennai')).toBe('Chennai'); expect(world.cities.label({ lat: 13.1, lon: 80.3 }, 'Hacked text')).toBe('Chennai'); });

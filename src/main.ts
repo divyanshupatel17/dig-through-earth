@@ -17,7 +17,7 @@ const json = async <T,>(f: string): Promise<T> => { return JSON.parse(await (awa
 const once = <T,>(make: () => Promise<T>) => { let p: Promise<T> | undefined; return () => (p ??= make().catch((e) => { p = undefined; throw e; })); };
 const getCities = once(async () => new Cities(await json<CityFile>('cities')));
 const getCountries = once(() => json<Named[]>('countries'));
-const getWorld = once(async (): Promise<World> => { const [cities, land, marine] = await Promise.all([getCities(), json<Poly[]>('land'), json<Named[]>('marine')]); return { cities, land, marine, countries: getCountries }; });
+const getWorld = once(async (): Promise<World> => { const [cities, land, islets, marine] = await Promise.all([getCities(), json<Poly[]>('land'), json<Poly[]>('islets'), json<Named[]>('marine')]); return { cities, land, islets, marine, countries: getCountries }; });
 
 // ---------- views ----------
 function show(v: typeof view) {

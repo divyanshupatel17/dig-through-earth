@@ -101,7 +101,7 @@ function buildDrill() {
     p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k);
   }
   cone.computeVertexNormals(); cone.rotateX(Math.PI); cone.translate(0, 0.041, 0);
-  const head = new Mesh(cone, steel); steel.side = DoubleSide;
+  const head = new Mesh(cone, new MeshStandardMaterial({ color: 0xb4bcc6, metalness: 0.55, roughness: 0.34, emissive: 0xff5a08, emissiveIntensity: 0, side: DoubleSide }));
   const at = (m: Mesh, y: number) => { m.position.y = y; return m; };
   const body = new Group();
   body.add(at(new Mesh(new CylinderGeometry(0.026, 0.029, 0.014, 32), dark), 0.088), at(new Mesh(new CylinderGeometry(0.0235, 0.0235, 0.055, 32), paint), 0.122), at(new Mesh(new CylinderGeometry(0.0245, 0.0245, 0.007, 32), dark), 0.108), at(new Mesh(new CylinderGeometry(0.0245, 0.0245, 0.007, 32), dark), 0.137));
@@ -237,6 +237,7 @@ export class Stage {
     const d = this.drill, drop = 1 - span(t, [b.land - 0.34, b.land]), on = t > b.land - 0.34;
     let h = t < b.land ? 1 + drop * drop * 0.9 : y; if (t > b.exit) h = -1 - 0.1 * (1 - Math.exp(-(t - b.exit) * 7));
     d.g.visible = on; d.g.scale.setScalar(1.55); d.g.position.copy(this.axis).multiplyScalar(h); d.g.quaternion.setFromUnitVectors(Y, this.axis); d.head.rotation.y -= dt * (t > b.exit ? Math.max(0, 30 - (t - b.exit) * 40) : 34);
+    d.head.material.emissiveIntensity = t > b.exit ? 0.4 + 2 * Math.exp(-(t - b.exit) * 0.9) : 0; d.head.material.color.setHex(0xb4bcc6).multiplyScalar(t > b.exit ? 0.22 : 1); // still hot from the core
     this.start.goal = t < b.land - 0.1 ? 1 : 0.001;
     const digging = t > b.land && t < b.exit, r = Math.abs(y), hot = digging ? clamp(1.5 - r * 1.1) : 0;
     this.face.uDrill.value = t < b.land ? 2 : h; this.face.uHeat.value = digging ? 0.5 + hot * 0.5 : 0; this.shimmer.uniforms.get('k')!.value = this.calm ? 0 : hot * clamp(open) * 1.5;

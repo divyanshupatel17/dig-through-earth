@@ -1,5 +1,6 @@
-// Turns the raw public data into three small files in public/data.
+// Turns the raw public data into small files in public/data.
 // Usage: node scripts/build-geo.mjs <folder with cities15000.txt, countryInfo.txt, land.json, countries.json, marine.json>
+// Then: node scripts/build-islets.mjs <folder with ne_10m_land.geojson, ne_10m_minor_islands.geojson>
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const raw = process.argv[2] ?? 'raw';
 const out = new URL('../public/data/', import.meta.url);

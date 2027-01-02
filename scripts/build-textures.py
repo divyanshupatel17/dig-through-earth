@@ -9,6 +9,7 @@ Usage: python scripts/build-textures.py <raw folder>. Put these in the folder:
 Run build-geo.mjs first: the ocean mask is drawn from public/data/land.json."""
 import json, os, sys
 import numpy as np
+from seam import close_seam
 from PIL import Image, ImageDraw, ImageFile
 from scipy.ndimage import gaussian_filter, minimum_filter
 Image.MAX_IMAGE_PIXELS = None
@@ -78,7 +79,7 @@ haze = gaussian_filter(minimum_filter(c, 15, mode=['nearest', 'wrap']), 14, mode
 c = np.clip(c - haze * 1.5 * (np.abs(lat) < 36) * np.clip((.9 - haze) / .6, 0, 1), 0, 1)
 fade = np.clip((70 - np.abs(lat)) / 14, 0, 1)   # snow and sea ice look like cloud near the poles
 c = gaussian_filter(c, .6, mode=['nearest', 'wrap']) * (fade * .92 + .08 * np.clip((82 - np.abs(lat)) / 10, 0, 1))
-cloud = Image.fromarray((c * 255).clip(0, 255).astype('uint8'))
+cloud = Image.fromarray((close_seam(c) * 255).clip(0, 255).astype('uint8'))
 # Packed map: R = clouds, G = night lights.
 sky = Image.merge('RGB', (cloud, night, Image.new('L', cloud.size)))
 save(sky, 'sky-4k', 78); save(sky.resize((2048, 1024), L), 'sky-2k', 74)

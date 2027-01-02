@@ -8,7 +8,7 @@
 
 | Dig from | Come out in | Closest city (15,000+ people) |
 |---|---|---|
-| Chennai | South Pacific Ocean, 1,630 km from land | Paita, Peru, 2,230 km |
+| Chennai | South Pacific Ocean, 1,600 km from land | Paita, Peru, 2,230 km |
 | New York City | Indian Ocean, 1,070 km from land | Busselton, Australia, 1,140 km |
 | Madrid | New Zealand, near the village of Weber | Palmerston North, 60 km |
 | Singapore | Ecuador | Boca Suno, 130 km |
@@ -35,7 +35,7 @@ npm run build      # output in site/dig
 
 Browser checks with real taps need Google Chrome: `npm run preview`, then `node scripts/check.mjs http://localhost:4173/dig/`.
 
-The data and textures are already in `public/`. To rebuild them, download the sources below into `raw/` (file names are at the top of each script) and run `npm run data` and `npm run textures` (Python with Pillow, NumPy and SciPy).
+The data and textures are already in `public/`. To rebuild them, download the sources below into `raw/` (file names are at the top of each script) and run `npm run data`, `node scripts/build-islets.mjs` and `npm run textures` (Python with Pillow, NumPy and SciPy).
 
 ## Choices I made
 
@@ -43,10 +43,11 @@ The data and textures are already in `public/`. To rebuild them, download the so
 - **Link previews show one default image.** A picture per result would need a server that sees the location.
 - **Names are specific.** You get "South Pacific Ocean" or "Tasman Sea", because that is what the map data says.
 - **The crust is drawn thicker than it is.** At true scale, 35 km would be about one pixel. The labels show the real depths.
+- **Tiny islands count.** The 1:50m map leaves out places like the Antipodes Islands, named for being nearly opposite London. "Nearest land" also checks about 5,000 small islands from the 1:10m map.
 - **Lakes count as land,** as they do in the Natural Earth land layer.
 - **Distances are rounded** to 10 km (5 km when close). The map has a scale of 1:50 million and should not pretend to be exact.
 - **Packed textures.** Relief and ocean mask share one image, clouds and city lights another. A phone gets sharp colour, then 4K for under 2.5 MB. Desktops also get 8K colour.
-- **The clouds are one real day,** 20 September 2023, taken from satellite photos. They are not live.
+- **The clouds are one real day,** 20 September 2023, taken from satellite photos. They are not live. The satellite day starts at the date line, so the clouds are blended there.
 - **Reduced motion** gets a dig of about 3 seconds with no flight, shake or spin.
 - **Slow devices** drop their pixel ratio step by step until the frame rate holds.
 
